@@ -38,10 +38,10 @@ enum Number { _A, _2, _3, _4, _5, _6, _7, _8, _9, _10, _J, _Q, _K }
 
 # Framework extension - adds game-specific logic
 func is_next_number(card: PlayingCard) -> bool:
-    return card.number == self.number + 1
+	return card.number == self.number + 1
 
 func is_different_color(card: PlayingCard) -> bool:
-    return self.color != card.color
+	return self.color != card.color
 ```
 
 **Key Learning**: How to extend base `Card` class with game-specific properties and methods.
@@ -55,16 +55,16 @@ func is_different_color(card: PlayingCard) -> bool:
 class_name Foundation extends CardContainer
 
 func check_card_can_be_dropped(cards: Array) -> bool:
-    if cards.size() != 1: return false
-    var card = cards[0] as PlayingCard
-    
-    # Empty foundation - must start with Ace
-    if _held_cards.is_empty():
-        return card.number == PlayingCard.Number._A
-    
-    # Must match suit and be next number
-    var top_card = get_top_cards(1)[0] as PlayingCard
-    return top_card.suit == card.suit and top_card.is_next_number(card)
+	if cards.size() != 1: return false
+	var card = cards[0] as PlayingCard
+	
+	# Empty foundation - must start with Ace
+	if _held_cards.is_empty():
+		return card.number == PlayingCard.Number._A
+	
+	# Must match suit and be next number
+	var top_card = get_top_cards(1)[0] as PlayingCard
+	return top_card.suit == card.suit and top_card.is_next_number(card)
 ```
 
 #### Tableau (Alternating Colors, Descending)
@@ -74,18 +74,18 @@ func check_card_can_be_dropped(cards: Array) -> bool:
 class_name Tableau extends CardContainer
 
 func check_card_can_be_dropped(cards: Array) -> bool:
-    # Empty tableau accepts any card
-    if _held_cards.is_empty(): return true
-    
-    # Must be different color and descending order
-    var top_card = get_top_cards(1)[0] as PlayingCard
-    var bottom_card = cards[0] as PlayingCard
-    return top_card.is_next_number(bottom_card) and top_card.is_different_color(bottom_card)
+	# Empty tableau accepts any card
+	if _held_cards.is_empty(): return true
+	
+	# Must be different color and descending order
+	var top_card = get_top_cards(1)[0] as PlayingCard
+	var bottom_card = cards[0] as PlayingCard
+	return top_card.is_next_number(bottom_card) and top_card.is_different_color(bottom_card)
 
 # Multi-card sequence handling
 func get_valid_sequence_from_top(card: Card) -> Array[Card]:
-    # Returns valid sequence starting from clicked card
-    # Enables multi-card moves in FreeCell
+	# Returns valid sequence starting from clicked card
+	# Enables multi-card moves in FreeCell
 ```
 
 #### FreeCell (Single Card Storage)
@@ -95,8 +95,8 @@ func get_valid_sequence_from_top(card: Card) -> Array[Card]:
 class_name Freecell extends CardContainer
 
 func check_card_can_be_dropped(cards: Array) -> bool:
-    # Only accepts single cards, only when empty
-    return cards.size() == 1 and _held_cards.is_empty()
+	# Only accepts single cards, only when empty
+	return cards.size() == 1 and _held_cards.is_empty()
 ```
 
 **Key Learning**: How to create game-specific validation rules by overriding `check_card_can_be_dropped()`.
@@ -109,15 +109,15 @@ func check_card_can_be_dropped(cards: Array) -> bool:
 class_name FreecellCardFactory extends JsonCardFactory
 
 func create_card(card_name: String, target: CardContainer) -> Card:
-    var playing_card = super.create_card(card_name, target) as PlayingCard
-    
-    # Add FreeCell-specific properties from JSON
-    var card_data = get_card_info(card_name)
-    playing_card.suit = _string_to_suit(card_data.suit)
-    playing_card.number = _string_to_number(card_data.value)
-    playing_card.color = _get_color_from_suit(playing_card.suit)
-    
-    return playing_card
+	var playing_card = super.create_card(card_name, target) as PlayingCard
+	
+	# Add FreeCell-specific properties from JSON
+	var card_data = get_card_info(card_name)
+	playing_card.suit = _string_to_suit(card_data.suit)
+	playing_card.number = _string_to_number(card_data.value)
+	playing_card.color = _get_color_from_suit(playing_card.suit)
+	
+	return playing_card
 ```
 
 **Key Learning**: How to extend `JsonCardFactory` to create specialized card objects.
@@ -129,18 +129,18 @@ func create_card(card_name: String, target: CardContainer) -> Card:
 ```gdscript
 # Calculate maximum moveable sequence based on empty spaces
 func maximum_number_of_super_move(tableau: Tableau) -> int:
-    var empty_freecells = _count_remaining_freecell()
-    var empty_tableaus = _count_remaining_tableaus()
-    return pow(2, empty_tableaus) * (empty_freecells + 1)
+	var empty_freecells = _count_remaining_freecell()
+	var empty_tableaus = _count_remaining_tableaus()
+	return pow(2, empty_tableaus) * (empty_freecells + 1)
 
 # Enable multi-card drag when sequence is valid
 func hold_multiple_cards(card: Card, tableau: Tableau) -> void:
-    var valid_sequence = tableau.get_valid_sequence_from_top(card)
-    var max_moveable = maximum_number_of_super_move(tableau)
-    
-    if valid_sequence.size() <= max_moveable:
-        for sequence_card in valid_sequence:
-            sequence_card.set_holding()
+	var valid_sequence = tableau.get_valid_sequence_from_top(card)
+	var max_moveable = maximum_number_of_super_move(tableau)
+	
+	if valid_sequence.size() <= max_moveable:
+		for sequence_card in valid_sequence:
+			sequence_card.set_holding()
 ```
 
 ### Auto-Move System
@@ -148,14 +148,14 @@ func hold_multiple_cards(card: Card, tableau: Tableau) -> void:
 ```gdscript
 # Automatically move cards to foundations when safe
 func _check_auto_move() -> void:
-    for tableau in _tableaus:
-        if tableau.get_card_count() == 0: continue
-        
-        var top_card = tableau.get_top_cards(1)[0] as PlayingCard
-        var foundation = _get_foundation_for_suit(top_card.suit)
-        
-        if _is_safe_to_auto_move(top_card):
-            foundation.move_cards([top_card])
+	for tableau in _tableaus:
+		if tableau.get_card_count() == 0: continue
+		
+		var top_card = tableau.get_top_cards(1)[0] as PlayingCard
+		var foundation = _get_foundation_for_suit(top_card.suit)
+		
+		if _is_safe_to_auto_move(top_card):
+			foundation.move_cards([top_card])
 ```
 
 ### Game State Management
@@ -163,16 +163,16 @@ func _check_auto_move() -> void:
 ```gdscript
 # Central game coordinator
 func _ready() -> void:
-    _set_record_manager()    # Statistics database
-    _set_containers()        # Link container references  
-    _set_auto_mover()        # Auto-move system
-    _set_game_timer()        # Time tracking
-    _deal_new_game()         # Initial card distribution
+	_set_record_manager()    # Statistics database
+	_set_containers()        # Link container references  
+	_set_auto_mover()        # Auto-move system
+	_set_game_timer()        # Time tracking
+	_deal_new_game()         # Initial card distribution
 
 func _check_game_state() -> void:
-    if _all_foundations_complete():
-        game_state = GameState.WIN
-        _show_result_popup(true)
+	if _all_foundations_complete():
+		game_state = GameState.WIN
+		_show_result_popup(true)
 ```
 
 ## Learning Architecture Patterns
@@ -196,9 +196,9 @@ func _check_game_state() -> void:
 ```gdscript
 # Game updates triggered by card movements, not polling
 func _on_card_moved():
-    _check_auto_move()
-    _update_interaction_states() 
-    _check_game_state()
+	_check_auto_move()
+	_update_interaction_states() 
+	_check_game_state()
 ```
 
 ## Project Structure
